@@ -1,0 +1,506 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_U4_TOBE" targetNamespace="https://teriyakiboyz.example/bpmn/u4" exporter="OpenAI" exporterVersion="1.0">
+  <bpmn:collaboration id="Collaboration_U4">
+    <bpmn:participant id="Participant_Customer" name="Zákazník"/>
+    <bpmn:participant id="Participant_Company" name="Teriyaki Boyz" processRef="Process_U4"/>
+    <bpmn:messageFlow id="M01" sourceRef="Participant_Customer" targetRef="Start_Form" name="Online poptávka"/>
+    <bpmn:messageFlow id="M02" sourceRef="Request_Supplement" targetRef="Participant_Customer" name="Výzva k doplnění"/>
+    <bpmn:messageFlow id="M03" sourceRef="Send_Preview" targetRef="Participant_Customer" name="Náhled + formulář připomínek"/>
+    <bpmn:messageFlow id="M04" sourceRef="Participant_Customer" targetRef="Receive_Feedback" name="Konsolidovaná zpětná vazba"/>
+    <bpmn:messageFlow id="M05" sourceRef="Invoice" targetRef="Participant_Customer" name="Faktura / platební odkaz"/>
+    <bpmn:messageFlow id="M06" sourceRef="Participant_Customer" targetRef="Payment_Received" name="Platba"/>
+    <bpmn:messageFlow id="M07" sourceRef="Offer_Paid_Revision" targetRef="Participant_Customer" name="Nabídka placené revize"/>
+    <bpmn:messageFlow id="M08" sourceRef="Participant_Customer" targetRef="Receive_Revision_Decision" name="Souhlas / nesouhlas"/>
+    <bpmn:messageFlow id="M09" sourceRef="Invoice_Revision" targetRef="Participant_Customer" name="Doplatková faktura"/>
+    <bpmn:messageFlow id="M10" sourceRef="Participant_Customer" targetRef="Revision_Payment_Received" name="Doplatek"/>
+    <bpmn:messageFlow id="M11" sourceRef="Deliver" targetRef="Participant_Customer" name="Finální soubory"/>
+    <bpmn:messageFlow id="M12" sourceRef="Cancel_Notice" targetRef="Participant_Customer" name="Oznámení o zrušení"/>
+    <bpmn:messageFlow id="M13" sourceRef="Participant_Customer" targetRef="Payment_After_Reminder" name="Platba po upomínce"/>
+  </bpmn:collaboration>
+  <bpmn:message id="Message_Revision_Payment" name="Potvrzení doplatku"/>
+  <bpmn:message id="Message_Payment" name="Potvrzení platby"/>
+  <bpmn:message id="Message_Payment_After_Reminder" name="Potvrzení platby po upomínce"/>
+  <bpmn:process id="Process_U4" name="Zpracování a realizace zakázky na custom polep – TO-BE" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_U4">
+      <bpmn:lane id="Lane_Manager" name="Manažer">
+        <bpmn:flowNodeRef>GW_Accept</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Triage</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Reject_Order</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Send_Preview</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Receive_Feedback</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Approved</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Free_Revisions</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Offer_Paid_Revision</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Receive_Revision_Decision</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Revision_Accepted</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Deliver</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Cancel_Notice</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Success</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Cancel</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Designer" name="Grafický designer">
+        <bpmn:flowNodeRef>Create_Design</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Revise_Design</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Final_Export</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_System" name="Automatizace / informační systém">
+        <bpmn:flowNodeRef>Start_Form</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Validate_Form</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Valid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Request_Supplement</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Receive_Supplement</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Invoice_Revision</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Invoice</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Reminder</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Wait_3_Days</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Paid_After_Reminder</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Wait_Revision_Payment</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Revision_Payment_Received</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Revision_Payment_Due</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Wait_Payment</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Payment_Received</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Payment_Due</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Wait_After_Reminder</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Payment_After_Reminder</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Reminder_Deadline</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_Form" name="Poptávka přijata z online formuláře"/>
+    <bpmn:serviceTask id="Validate_Form" name="Automaticky ověřit povinná pole a přílohy"/>
+    <bpmn:exclusiveGateway id="GW_Valid" name="Formulář úplný a validní?" gatewayDirection="Diverging"/>
+    <bpmn:sendTask id="Request_Supplement" name="Automaticky vyzvat k doplnění"/>
+    <bpmn:receiveTask id="Receive_Supplement" name="Přijmout doplněné údaje"/>
+    <bpmn:exclusiveGateway id="GW_Accept" name="Je zakázka proveditelná a kapacitně přijatelná?" gatewayDirection="Diverging"/>
+    <bpmn:userTask id="Triage" name="Provést triáž zakázky (rozsah, termín, kapacita)"/>
+    <bpmn:sendTask id="Reject_Order" name="Odeslat zdůvodněné odmítnutí zakázky"/>
+    <bpmn:userTask id="Create_Design" name="Vytvořit návrh a 3D náhled podle schváleného briefu"/>
+    <bpmn:sendTask id="Send_Preview" name="Odeslat náhled a strukturovaný formulář zpětné vazby"/>
+    <bpmn:receiveTask id="Receive_Feedback" name="Přijmout jednu konsolidovanou zpětnou vazbu"/>
+    <bpmn:exclusiveGateway id="GW_Approved" name="Návrh schválen?" gatewayDirection="Diverging"/>
+    <bpmn:exclusiveGateway id="GW_Free_Revisions" name="Zbývá bezplatná revize (limit 2)?" gatewayDirection="Diverging"/>
+    <bpmn:userTask id="Revise_Design" name="Zapracovat souhrn připomínek"/>
+    <bpmn:sendTask id="Offer_Paid_Revision" name="Nabídnout placenou revizi a sdělit cenu"/>
+    <bpmn:receiveTask id="Receive_Revision_Decision" name="Přijmout rozhodnutí o placené revizi"/>
+    <bpmn:exclusiveGateway id="GW_Revision_Accepted" name="Placená revize přijata?" gatewayDirection="Diverging"/>
+    <bpmn:sendTask id="Invoice_Revision" name="Vystavit a odeslat doplatkovou fakturu s platebním odkazem"/>
+    <bpmn:sendTask id="Invoice" name="Automaticky vystavit fakturu s platebním odkazem"/>
+    <bpmn:sendTask id="Reminder" name="Automaticky odeslat upomínku"/>
+    <bpmn:intermediateCatchEvent id="Wait_3_Days" name="Vyčkat 3 dny na úhradu">
+      <bpmn:timerEventDefinition id="TimerDef_3d"><bpmn:timeDuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="bpmn:tFormalExpression">P3D</bpmn:timeDuration></bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="GW_Paid_After_Reminder" name="Platba přijata po upomínce?" gatewayDirection="Diverging"/>
+    <bpmn:userTask id="Final_Export" name="Exportovat a zkontrolovat finální soubory"/>
+    <bpmn:sendTask id="Deliver" name="Odeslat finální soubory zákazníkovi"/>
+    <bpmn:sendTask id="Cancel_Notice" name="Odeslat oznámení o zrušení zakázky"/>
+    <bpmn:endEvent id="End_Success" name="Finální soubory odeslány"/>
+    <bpmn:endEvent id="End_Cancel" name="Zakázka zrušena / odmítnuta"/>
+    <bpmn:sequenceFlow id="F01" sourceRef="Start_Form" targetRef="Validate_Form"/>
+    <bpmn:sequenceFlow id="F02" sourceRef="Validate_Form" targetRef="GW_Valid"/>
+    <bpmn:sequenceFlow id="F03" sourceRef="GW_Valid" targetRef="Triage" name="Ano"/>
+    <bpmn:sequenceFlow id="F04" sourceRef="GW_Valid" targetRef="Request_Supplement" name="Ne"/>
+    <bpmn:sequenceFlow id="F05" sourceRef="Request_Supplement" targetRef="Receive_Supplement"/>
+    <bpmn:sequenceFlow id="F06" sourceRef="Receive_Supplement" targetRef="Validate_Form" name="Doplnění doručeno"/>
+    <bpmn:sequenceFlow id="F07" sourceRef="Triage" targetRef="GW_Accept"/>
+    <bpmn:sequenceFlow id="F08" sourceRef="GW_Accept" targetRef="Create_Design" name="Ano"/>
+    <bpmn:sequenceFlow id="F09" sourceRef="GW_Accept" targetRef="Reject_Order" name="Ne"/>
+    <bpmn:sequenceFlow id="F10" sourceRef="Reject_Order" targetRef="End_Cancel"/>
+    <bpmn:sequenceFlow id="F11" sourceRef="Create_Design" targetRef="Send_Preview"/>
+    <bpmn:sequenceFlow id="F12" sourceRef="Send_Preview" targetRef="Receive_Feedback"/>
+    <bpmn:sequenceFlow id="F13" sourceRef="Receive_Feedback" targetRef="GW_Approved"/>
+    <bpmn:sequenceFlow id="F14" sourceRef="GW_Approved" targetRef="Invoice" name="Ano"/>
+    <bpmn:sequenceFlow id="F15" sourceRef="GW_Approved" targetRef="GW_Free_Revisions" name="Ne – připomínky"/>
+    <bpmn:sequenceFlow id="F16" sourceRef="GW_Free_Revisions" targetRef="Revise_Design" name="Ano"/>
+    <bpmn:sequenceFlow id="F17" sourceRef="Revise_Design" targetRef="Send_Preview"/>
+    <bpmn:sequenceFlow id="F18" sourceRef="GW_Free_Revisions" targetRef="Offer_Paid_Revision" name="Ne"/>
+    <bpmn:sequenceFlow id="F19" sourceRef="Offer_Paid_Revision" targetRef="Receive_Revision_Decision"/>
+    <bpmn:sequenceFlow id="F20" sourceRef="Receive_Revision_Decision" targetRef="GW_Revision_Accepted"/>
+    <bpmn:sequenceFlow id="F21" sourceRef="GW_Revision_Accepted" targetRef="Invoice_Revision" name="Ano"/>
+    <bpmn:sequenceFlow id="F22" sourceRef="GW_Revision_Accepted" targetRef="Cancel_Notice" name="Ne"/>
+    <bpmn:sequenceFlow id="F35" sourceRef="Final_Export" targetRef="Deliver"/>
+    <bpmn:sequenceFlow id="F36" sourceRef="Deliver" targetRef="End_Success"/>
+    <bpmn:sequenceFlow id="F37" sourceRef="Cancel_Notice" targetRef="End_Cancel"/>
+    <bpmn:textAnnotation id="Annotation_Form">
+      <bpmn:text>Povinná pole: typ vozu, HEX barvy, loga (preferovaně vektor), vizuální reference a termín. Neúplné formuláře se vrací automaticky.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="Annotation_Revisions">
+      <bpmn:text>V ceně jsou nejvýše 2 konsolidovaná kola revizí. Další revize je placená; zákazník posílá všechny připomínky najednou přes formulář.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="Annotation_Payment">
+      <bpmn:text>Platba se páruje automaticky přes platební bránu / bankovní notifikaci. Po 3 dnech bez úhrady odchází automatická upomínka; při dalším neuhrazení se zakázka ruší.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_Form" sourceRef="Validate_Form" targetRef="Annotation_Form" associationDirection="None"/>
+    <bpmn:association id="Assoc_Rev" sourceRef="GW_Free_Revisions" targetRef="Annotation_Revisions" associationDirection="None"/>
+    <bpmn:association id="Assoc_Pay" sourceRef="Reminder" targetRef="Annotation_Payment" associationDirection="None"/>
+    <bpmn:eventBasedGateway id="Wait_Revision_Payment" eventGatewayType="Exclusive" instantiate="false" name="Čekat na doplatek nebo konec lhůty"/>
+    <bpmn:intermediateCatchEvent id="Revision_Payment_Received" name="Potvrzení doplatku přijato">
+      <bpmn:messageEventDefinition id="Revision_Payment_Received_Def" messageRef="Message_Revision_Payment"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Revision_Payment_Due" name="Lhůta pro doplatek uplynula">
+      <bpmn:timerEventDefinition id="Revision_Payment_Due_Def">
+        <bpmn:timeDuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="bpmn:tFormalExpression">P7D</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:eventBasedGateway id="Wait_Payment" eventGatewayType="Exclusive" instantiate="false" name="Čekat na platbu nebo splatnost"/>
+    <bpmn:intermediateCatchEvent id="Payment_Received" name="Potvrzení platby přijato">
+      <bpmn:messageEventDefinition id="Payment_Received_Def" messageRef="Message_Payment"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Payment_Due" name="Splatnost faktury uplynula">
+      <bpmn:timerEventDefinition id="Payment_Due_Def">
+        <bpmn:timeDuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="bpmn:tFormalExpression">P7D</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:eventBasedGateway id="Wait_After_Reminder" eventGatewayType="Exclusive" instantiate="false" name="Čekat na platbu nebo konec dodatečné lhůty"/>
+    <bpmn:intermediateCatchEvent id="Payment_After_Reminder" name="Platba přijata po upomínce">
+      <bpmn:messageEventDefinition id="Payment_After_Reminder_Def" messageRef="Message_Payment_After_Reminder"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Reminder_Deadline" name="Dodatečná lhůta uplynula">
+      <bpmn:timerEventDefinition id="Reminder_Deadline_Def">
+        <bpmn:timeDuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="bpmn:tFormalExpression">P3D</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:sequenceFlow id="F23a" sourceRef="Invoice_Revision" targetRef="Wait_Revision_Payment"/>
+    <bpmn:sequenceFlow id="F23b" sourceRef="Wait_Revision_Payment" targetRef="Revision_Payment_Received" name="Platba přijata"/>
+    <bpmn:sequenceFlow id="F23c" sourceRef="Wait_Revision_Payment" targetRef="Revision_Payment_Due" name="Lhůta uplynula"/>
+    <bpmn:sequenceFlow id="F24a" sourceRef="Revision_Payment_Received" targetRef="Revise_Design"/>
+    <bpmn:sequenceFlow id="F24b" sourceRef="Revision_Payment_Due" targetRef="Cancel_Notice"/>
+    <bpmn:sequenceFlow id="F27a" sourceRef="Invoice" targetRef="Wait_Payment"/>
+    <bpmn:sequenceFlow id="F27b" sourceRef="Wait_Payment" targetRef="Payment_Received" name="Platba přijata"/>
+    <bpmn:sequenceFlow id="F27c" sourceRef="Wait_Payment" targetRef="Payment_Due" name="Splatnost uplynula"/>
+    <bpmn:sequenceFlow id="F28a" sourceRef="Payment_Received" targetRef="Final_Export"/>
+    <bpmn:sequenceFlow id="F28b" sourceRef="Payment_Due" targetRef="Reminder"/>
+    <bpmn:sequenceFlow id="F29a" sourceRef="Reminder" targetRef="Wait_After_Reminder"/>
+    <bpmn:sequenceFlow id="F29b" sourceRef="Wait_After_Reminder" targetRef="Payment_After_Reminder" name="Platba přijata"/>
+    <bpmn:sequenceFlow id="F29c" sourceRef="Wait_After_Reminder" targetRef="Reminder_Deadline" name="Lhůta uplynula"/>
+    <bpmn:sequenceFlow id="F30a" sourceRef="Payment_After_Reminder" targetRef="Final_Export"/>
+    <bpmn:sequenceFlow id="F30b" sourceRef="Reminder_Deadline" targetRef="Cancel_Notice"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_U4">
+    <bpmndi:BPMNPlane id="Plane_U4" bpmnElement="Collaboration_U4">
+      <bpmndi:BPMNShape id="Shape_Customer" bpmnElement="Participant_Customer" isHorizontal="true">
+        <dc:Bounds x="80" y="40" width="3000" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Company" bpmnElement="Participant_Company" isHorizontal="true">
+        <dc:Bounds x="80" y="150" width="3000" height="650"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Manager" bpmnElement="Lane_Manager" isHorizontal="true">
+        <dc:Bounds x="120" y="150" width="2960" height="250"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Designer" bpmnElement="Lane_Designer" isHorizontal="true">
+        <dc:Bounds x="120" y="400" width="2960" height="150"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_System" bpmnElement="Lane_System" isHorizontal="true">
+        <dc:Bounds x="120" y="550" width="2960" height="250"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_Form" bpmnElement="Start_Form">
+        <dc:Bounds x="160" y="650" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Validate_Form" bpmnElement="Validate_Form">
+        <dc:Bounds x="270" y="635" width="120" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_Valid" bpmnElement="GW_Valid">
+        <dc:Bounds x="410" y="650" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Request_Supplement" bpmnElement="Request_Supplement">
+        <dc:Bounds x="520" y="720" width="120" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Receive_Supplement" bpmnElement="Receive_Supplement">
+        <dc:Bounds x="660" y="720" width="120" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Triage" bpmnElement="Triage">
+        <dc:Bounds x="520" y="235" width="120" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_Accept" bpmnElement="GW_Accept">
+        <dc:Bounds x="690" y="250" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Reject_Order" bpmnElement="Reject_Order">
+        <dc:Bounds x="820" y="340" width="120" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Create_Design" bpmnElement="Create_Design">
+        <dc:Bounds x="850" y="435" width="120" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Send_Preview" bpmnElement="Send_Preview">
+        <dc:Bounds x="1010" y="235" width="120" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Receive_Feedback" bpmnElement="Receive_Feedback">
+        <dc:Bounds x="1170" y="235" width="120" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_Approved" bpmnElement="GW_Approved">
+        <dc:Bounds x="1320" y="250" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_Free_Revisions" bpmnElement="GW_Free_Revisions">
+        <dc:Bounds x="1450" y="250" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Revise_Design" bpmnElement="Revise_Design">
+        <dc:Bounds x="1600" y="435" width="120" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Offer_Paid_Revision" bpmnElement="Offer_Paid_Revision">
+        <dc:Bounds x="1600" y="330" width="120" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Receive_Revision_Decision" bpmnElement="Receive_Revision_Decision">
+        <dc:Bounds x="1760" y="330" width="120" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_Revision_Accepted" bpmnElement="GW_Revision_Accepted">
+        <dc:Bounds x="1910" y="345" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Invoice_Revision" bpmnElement="Invoice_Revision">
+        <dc:Bounds x="2040" y="570" width="120" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Wait_Revision_Payment" bpmnElement="Wait_Revision_Payment">
+        <dc:Bounds x="2190" y="570" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Revision_Payment_Received" bpmnElement="Revision_Payment_Received">
+        <dc:Bounds x="2340" y="520" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Revision_Payment_Due" bpmnElement="Revision_Payment_Due">
+        <dc:Bounds x="2340" y="620" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Invoice" bpmnElement="Invoice">
+        <dc:Bounds x="1450" y="635" width="120" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Wait_Payment" bpmnElement="Wait_Payment">
+        <dc:Bounds x="1610" y="635" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Payment_Received" bpmnElement="Payment_Received">
+        <dc:Bounds x="1780" y="585" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Payment_Due" bpmnElement="Payment_Due">
+        <dc:Bounds x="1780" y="685" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Reminder" bpmnElement="Reminder">
+        <dc:Bounds x="1910" y="710" width="120" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Wait_After_Reminder" bpmnElement="Wait_After_Reminder">
+        <dc:Bounds x="2070" y="710" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Payment_After_Reminder" bpmnElement="Payment_After_Reminder">
+        <dc:Bounds x="2220" y="660" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Reminder_Deadline" bpmnElement="Reminder_Deadline">
+        <dc:Bounds x="2220" y="760" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Final_Export" bpmnElement="Final_Export">
+        <dc:Bounds x="2460" y="435" width="120" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Deliver" bpmnElement="Deliver">
+        <dc:Bounds x="2640" y="235" width="120" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Cancel_Notice" bpmnElement="Cancel_Notice">
+        <dc:Bounds x="2450" y="340" width="120" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Success" bpmnElement="End_Success">
+        <dc:Bounds x="2810" y="250" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Cancel" bpmnElement="End_Cancel">
+        <dc:Bounds x="2630" y="340" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_F01" bpmnElement="F01">
+        <di:waypoint x="196" y="668"/>
+        <di:waypoint x="270" y="670"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F02" bpmnElement="F02">
+        <di:waypoint x="390" y="670"/>
+        <di:waypoint x="410" y="675"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F03" bpmnElement="F03">
+        <di:waypoint x="460" y="675"/>
+        <di:waypoint x="490" y="675"/>
+        <di:waypoint x="490" y="270"/>
+        <di:waypoint x="520" y="270"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F04" bpmnElement="F04">
+        <di:waypoint x="460" y="675"/>
+        <di:waypoint x="490" y="675"/>
+        <di:waypoint x="490" y="755"/>
+        <di:waypoint x="520" y="755"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F05" bpmnElement="F05">
+        <di:waypoint x="640" y="755"/>
+        <di:waypoint x="660" y="755"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F06" bpmnElement="F06">
+        <di:waypoint x="780" y="755"/>
+        <di:waypoint x="525" y="755"/>
+        <di:waypoint x="525" y="670"/>
+        <di:waypoint x="270" y="670"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F07" bpmnElement="F07">
+        <di:waypoint x="640" y="270"/>
+        <di:waypoint x="690" y="275"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F08" bpmnElement="F08">
+        <di:waypoint x="740" y="275"/>
+        <di:waypoint x="795" y="275"/>
+        <di:waypoint x="795" y="470"/>
+        <di:waypoint x="850" y="470"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F09" bpmnElement="F09">
+        <di:waypoint x="740" y="275"/>
+        <di:waypoint x="780" y="275"/>
+        <di:waypoint x="780" y="375"/>
+        <di:waypoint x="820" y="375"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F10" bpmnElement="F10">
+        <di:waypoint x="940" y="375"/>
+        <di:waypoint x="2630" y="358"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F11" bpmnElement="F11">
+        <di:waypoint x="970" y="470"/>
+        <di:waypoint x="990" y="470"/>
+        <di:waypoint x="990" y="270"/>
+        <di:waypoint x="1010" y="270"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F12" bpmnElement="F12">
+        <di:waypoint x="1130" y="270"/>
+        <di:waypoint x="1170" y="270"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F13" bpmnElement="F13">
+        <di:waypoint x="1290" y="270"/>
+        <di:waypoint x="1320" y="275"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F14" bpmnElement="F14">
+        <di:waypoint x="1370" y="275"/>
+        <di:waypoint x="1410" y="275"/>
+        <di:waypoint x="1410" y="670"/>
+        <di:waypoint x="1450" y="670"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F15" bpmnElement="F15">
+        <di:waypoint x="1370" y="275"/>
+        <di:waypoint x="1450" y="275"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F16" bpmnElement="F16">
+        <di:waypoint x="1500" y="275"/>
+        <di:waypoint x="1550" y="275"/>
+        <di:waypoint x="1550" y="470"/>
+        <di:waypoint x="1600" y="470"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F17" bpmnElement="F17">
+        <di:waypoint x="1720" y="470"/>
+        <di:waypoint x="1365" y="470"/>
+        <di:waypoint x="1365" y="270"/>
+        <di:waypoint x="1010" y="270"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F18" bpmnElement="F18">
+        <di:waypoint x="1500" y="275"/>
+        <di:waypoint x="1550" y="275"/>
+        <di:waypoint x="1550" y="365"/>
+        <di:waypoint x="1600" y="365"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F19" bpmnElement="F19">
+        <di:waypoint x="1720" y="365"/>
+        <di:waypoint x="1760" y="365"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F20" bpmnElement="F20">
+        <di:waypoint x="1880" y="365"/>
+        <di:waypoint x="1910" y="370"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F21" bpmnElement="F21">
+        <di:waypoint x="1960" y="370"/>
+        <di:waypoint x="2000" y="370"/>
+        <di:waypoint x="2000" y="605"/>
+        <di:waypoint x="2040" y="605"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F22" bpmnElement="F22">
+        <di:waypoint x="1960" y="370"/>
+        <di:waypoint x="2450" y="375"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F35" bpmnElement="F35">
+        <di:waypoint x="2580" y="470"/>
+        <di:waypoint x="2610" y="470"/>
+        <di:waypoint x="2610" y="270"/>
+        <di:waypoint x="2640" y="270"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F36" bpmnElement="F36">
+        <di:waypoint x="2760" y="270"/>
+        <di:waypoint x="2810" y="268"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F37" bpmnElement="F37">
+        <di:waypoint x="2570" y="375"/>
+        <di:waypoint x="2630" y="358"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F23a" bpmnElement="F23a">
+        <di:waypoint x="2160" y="605"/>
+        <di:waypoint x="2190" y="595"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F23b" bpmnElement="F23b">
+        <di:waypoint x="2240" y="595"/>
+        <di:waypoint x="2290" y="595"/>
+        <di:waypoint x="2290" y="538"/>
+        <di:waypoint x="2340" y="538"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F23c" bpmnElement="F23c">
+        <di:waypoint x="2240" y="595"/>
+        <di:waypoint x="2290" y="595"/>
+        <di:waypoint x="2290" y="638"/>
+        <di:waypoint x="2340" y="638"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F24a" bpmnElement="F24a">
+        <di:waypoint x="2376" y="538"/>
+        <di:waypoint x="1988" y="538"/>
+        <di:waypoint x="1988" y="470"/>
+        <di:waypoint x="1600" y="470"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F24b" bpmnElement="F24b">
+        <di:waypoint x="2376" y="638"/>
+        <di:waypoint x="2413" y="638"/>
+        <di:waypoint x="2413" y="375"/>
+        <di:waypoint x="2450" y="375"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F27a" bpmnElement="F27a">
+        <di:waypoint x="1570" y="670"/>
+        <di:waypoint x="1610" y="660"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F27b" bpmnElement="F27b">
+        <di:waypoint x="1660" y="660"/>
+        <di:waypoint x="1720" y="660"/>
+        <di:waypoint x="1720" y="603"/>
+        <di:waypoint x="1780" y="603"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F27c" bpmnElement="F27c">
+        <di:waypoint x="1660" y="660"/>
+        <di:waypoint x="1720" y="660"/>
+        <di:waypoint x="1720" y="703"/>
+        <di:waypoint x="1780" y="703"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F28a" bpmnElement="F28a">
+        <di:waypoint x="1816" y="603"/>
+        <di:waypoint x="2138" y="603"/>
+        <di:waypoint x="2138" y="470"/>
+        <di:waypoint x="2460" y="470"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F28b" bpmnElement="F28b">
+        <di:waypoint x="1816" y="703"/>
+        <di:waypoint x="1863" y="703"/>
+        <di:waypoint x="1863" y="745"/>
+        <di:waypoint x="1910" y="745"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F29a" bpmnElement="F29a">
+        <di:waypoint x="2030" y="745"/>
+        <di:waypoint x="2070" y="735"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F29b" bpmnElement="F29b">
+        <di:waypoint x="2120" y="735"/>
+        <di:waypoint x="2170" y="735"/>
+        <di:waypoint x="2170" y="678"/>
+        <di:waypoint x="2220" y="678"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F29c" bpmnElement="F29c">
+        <di:waypoint x="2120" y="735"/>
+        <di:waypoint x="2170" y="735"/>
+        <di:waypoint x="2170" y="778"/>
+        <di:waypoint x="2220" y="778"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F30a" bpmnElement="F30a">
+        <di:waypoint x="2256" y="678"/>
+        <di:waypoint x="2358" y="678"/>
+        <di:waypoint x="2358" y="470"/>
+        <di:waypoint x="2460" y="470"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F30b" bpmnElement="F30b">
+        <di:waypoint x="2256" y="778"/>
+        <di:waypoint x="2353" y="778"/>
+        <di:waypoint x="2353" y="375"/>
+        <di:waypoint x="2450" y="375"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

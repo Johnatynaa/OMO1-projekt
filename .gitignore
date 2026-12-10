@@ -1,0 +1,15 @@
+# .NET build outputs
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# Runtime prototype data & uploads
+src/TeriyakiBoyz.App/App_Data/
+src/TeriyakiBoyz.App/uploads/
+
+# OS & temp files
+.DS_Store
+Thumbs.db
+*.tmp
