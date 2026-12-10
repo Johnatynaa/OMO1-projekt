@@ -31,12 +31,14 @@ var app = builder.Build();
 app.Use(async (ctx, next) =>
 {
     var p = ctx.Request.Path.Value ?? "";
-    var idx = p.IndexOf("/css/", StringComparison.OrdinalIgnoreCase);
-    if (idx > 0) ctx.Request.Path = p[idx..];
-    else
+    foreach (var segment in new[] { "/css/", "/js/", "/img/" })
     {
-        idx = p.IndexOf("/js/", StringComparison.OrdinalIgnoreCase);
-        if (idx > 0) ctx.Request.Path = p[idx..];
+        var idx = p.IndexOf(segment, StringComparison.OrdinalIgnoreCase);
+        if (idx > 0)
+        {
+            ctx.Request.Path = p[idx..];
+            break;
+        }
     }
     await next();
 });
