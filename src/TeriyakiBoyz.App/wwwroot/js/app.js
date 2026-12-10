@@ -230,7 +230,7 @@
       <div class="card">
         <div class="card-header">
           <div class="header-brand-row">
-            <img src="img/teriyaki-boyz.png?v=2" alt="Teriyaki Boyz logo" class="hero-logo" width="48" height="48" style="width:48px;height:48px;object-fit:contain;" />
+            <img src="img/teriyaki-boyz.png?v=3" alt="Teriyaki Boyz logo" class="hero-logo" width="48" height="48" style="width:48px;height:48px;object-fit:contain;" />
             <div>
               <h1>Online poptávka custom polepu (livery)</h1>
               <div class="muted">Teriyaki Boyz · Vyplňte povinná pole označená <span class="req">*</span>. Po odeslání systém automaticky ověří úplnost (AUT-01).</div>
@@ -814,7 +814,7 @@
       <div class="card" style="max-width:520px;margin:10px auto;">
         <div class="card-header">
           <div class="header-brand-row">
-            <img src="img/teriyaki-boyz.png?v=2" alt="Teriyaki Boyz logo" class="hero-logo" width="48" height="48" style="width:48px;height:48px;object-fit:contain;" />
+            <img src="img/teriyaki-boyz.png?v=3" alt="Teriyaki Boyz logo" class="hero-logo" width="48" height="48" style="width:48px;height:48px;object-fit:contain;" />
             <div>
               <h1>Přihlášení do interního portálu</h1>
               <div class="muted">FR-26 · Přístup podle matice oprávnění (Manažer, Designer, Majitel, Správce).</div>
