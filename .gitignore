@@ -4,6 +4,7 @@ obj/
 *.user
 *.suo
 .vs/
+Docs/osnova.md
 
 # Runtime prototype data & uploads
 src/TeriyakiBoyz.App/App_Data/
